@@ -7,6 +7,6 @@ edition = "2024"
 pdf = { version = "0.1.0", path = "../pdf" }
 eframe = "0.31"
 egui_extras = { version = "0.31", features = ["svg"] }
-rfd = "0.18.0"
+rfd = { version = "0.18.0", features = ["xdg-portal"] }
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 tokio = { version = "1", features = ["full"] }
