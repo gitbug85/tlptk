@@ -35,26 +35,18 @@ Generally Add:
  - X Make c++ lib to take pdf path, make a internal pdf interpretation, turn that into a jpeg before handing that back to the program that ran it
  - X Add which page dimension selection
  - X Get sitelen lasina from writer over to pdf to write
- - Reduce lag by reducing unnecessary calls to render library
+ - X Reduce lag by reducing unnecessary calls to render library
+ - X When typing command to rebuild can add an option to only rebuild certain binaries
+ - Reduce lag by only rendering unwritten svgs while saving pngs
 
 Possibly add: (Put it into generally add when you want to. These are ideas)
  - Keyword rotate for when a glyph should be rotated when stacked or nested
  - Functionality to stack glyphs
  - Add autocomplete
- - There is like a rendering problem or something where it shows spaces between glyphs. (Seems like a resizing issue?? Output is the same)
  - Edventually replace the direct insertion of glyphs with overlays of another font which is just smaller (it could also be used for subscript and superscript)
  - While writing sitelen pona show sitelen lasina with yellow highlight to show it's unfinished
- - When typing command to rebuild can add an option to only rebuild certain binaries
 
 Do NOT Add:
  - ANY of the u words (pu, ku, etc...)
 
 Dependencies yet to install in workflow:
-sudo apt install build-essential <- For g++
-sudo apt install libpoppler-cpp-dev
-sudo apt install poppler-utils <- May not be useful
-sudo apt install libjpeg-dev
-
-What happens when you type?
-Content string is passed to lexer, lexemes are passed to pdf binary to be saved via which function???
- - Every something characters typed I should save a new temperary version and if the user does Ctrl S then we make the latest temperary version the one saved elsewhere
