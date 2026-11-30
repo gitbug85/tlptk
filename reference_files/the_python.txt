@@ -1,0 +1,105 @@
+def draw(content: str, svg: ET.Element):
+    """Lay out glyphs, spaces, and lines in the output SVG."""
+    x = 0
+    y = 0
+    w = args.w
+
+    fragments = lex(content, "*& \n\t_[]'\"")
+
+    overlay_next = False
+
+    prev_x = None
+    prev_y = None
+
+    for frag in fragments:
+        if frag == "":
+            continue
+
+        if frag == "\n":
+            x = 0
+            y += w
+            prev_x = None
+            prev_y = None
+            continue
+
+        if frag in ("\r", "\t", "\v", "\f"):
+            if frag == "\t":
+                x += 4 * w
+            continue
+
+        if frag == "&":
+            overlay_next = True
+            continue
+
+        # If the previous fragment was &, overlay this glyph
+        # on the previous glyph instead of advancing.
+        if prev_x is not None and prev_y is not None and overlay_next:
+            glyph_path = GLYPH_DIR / f"{frag}.svg"
+            glyph = load_glyph(glyph_path, prev_x, prev_y, w)
+            svg.append(glyph)
+            overlay_next = False
+            continue
+
+        glyph_path = GLYPH_DIR / f"{frag}.svg"
+        glyph = load_glyph(glyph_path, x, y, w)
+        svg.append(glyph)
+
+        prev_x, prev_y = x, y
+        x += w + GLYPH_SPACING
+        overlay_next = False
+
+
+def interpret():
+    if not (args.n or args.o):
+        parser.error("Must provide either path or input text using -n or -o respectively")
+    if min(args.w, args.p, args.s) <= 0:
+        parser.error("-w, -p, and -s must be positive integers")
+
+    try:
+        if args.o:
+            content = args.o
+        else:
+            content = Path(args.n).read_text(encoding="utf-8")
+    except OSError as exc:
+        parser.error(f"Cannot read input file: {exc}")
+
+    svg = ET.Element(
+        tag("svg"),
+        {
+            "version": "1.1",
+            "width": str(args.p),
+            "height": str(args.s),
+            "viewBox": f"0 0 {args.p} {args.s}",
+        },
+    )
+
+    ET.SubElement(
+        svg,
+        tag("rect"),
+        {
+            "x": "0",
+            "y": "0",
+            "width": "100%",
+            "height": "100%",
+            "fill": "#FFFFFF",
+        },
+    )
+    try:
+        draw(content, svg)
+    except (OSError, ET.ParseError, ValueError) as exc:
+        parser.error(str(exc))
+
+    if args.n:
+        output_path = Path(args.n).parent / (Path(args.n).stem + ".svg")
+    else:
+        output_path = Path("./test/output.svg")
+
+    ET.ElementTree(svg).write(
+        output_path,
+        encoding="utf-8",
+        xml_declaration=True,
+    )
+
+    print(f"SVG written to {output_path}")
+
+    return ET.tostring(svg, encoding='utf-8').decode('utf-8')
