@@ -171,7 +171,6 @@ fn remove_empty(kulupu_nimi: Vec<String>) -> Vec<String> {
     kulupu_nimi_sin
 }
 
-// Main lexer pipeline.
 fn lex(content: &str) -> Vec<String> {
     let mut kulupu_nimi = seperate(content, "*& \n\t_[]'\".");
 
