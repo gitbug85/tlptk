@@ -1,16 +1,64 @@
-use quick_xml::Writer;
-use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, Event};
-use std::error::Error;
+use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
+use quick_xml::{Error, Writer};
 use std::fs;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
 mod load_glyph;
 use load_glyph::load_glyph;
+mod lex;
+use lex::lex;
 
-pub fn gen_svg() {}
+// Width and height in inches
+pub fn gen_svg(content: &str, width: i32, height: i32) -> Option<String> {
+    let lexemes: Vec<String> = lex(content);
 
-// lex(content, "*& \n\t_[]'\"");
+    let mut writer = Writer::new_with_indent(Vec::new(), b' ', 2);
+
+    writer
+        .create_element("svg")
+        .with_attributes([
+            ("xmlns", "http://www.w3.org/2000/svg"),
+            ("viewBox", "0 0 200 100"),
+            ("width", "200"),
+            ("height", "100"),
+        ])
+        .write_inner_content(|writer| {
+            writer
+                .create_element("rect")
+                .with_attributes([
+                    ("x", "0"),
+                    ("y", "0"),
+                    ("width", "200"),
+                    ("height", "100"),
+                    ("fill", "#f0f4f8"),
+                ])
+                .write_empty()?;
+
+            writer
+                .create_element("circle")
+                .with_attributes([("cx", "50"), ("cy", "50"), ("r", "30"), ("fill", "#3b82f6")])
+                .write_empty()?;
+
+            writer
+                .create_element("text")
+                .with_attributes([
+                    ("x", "100"),
+                    ("y", "55"),
+                    ("font-family", "sans-serif"),
+                    ("font-size", "16"),
+                    ("fill", "#1e293b"),
+                ])
+                .write_text_content(BytesText::new("Rust & SVG"))?;
+
+            Ok(())
+        })
+        .ok()?;
+
+    String::from_utf8(writer.into_inner()).ok()
+}
+
+//
 
 // fn draw(
 //     content: &str,

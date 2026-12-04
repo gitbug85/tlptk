@@ -1,4 +1,3 @@
-use serde_json;
 use std::env;
 use std::fs;
 use std::process;
@@ -171,7 +170,7 @@ fn remove_empty(kulupu_nimi: Vec<String>) -> Vec<String> {
     kulupu_nimi_sin
 }
 
-fn lex(content: &str) -> Vec<String> {
+pub fn lex(content: &str) -> Vec<String> {
     let mut kulupu_nimi = seperate(content, "*& \n\t_[]'\".");
 
     kulupu_nimi = postfix_asterisk(kulupu_nimi);
@@ -182,29 +181,4 @@ fn lex(content: &str) -> Vec<String> {
     kulupu_nimi = remove_empty(kulupu_nimi);
 
     kulupu_nimi
-}
-
-fn main() {
-    let args: Vec<String> = env::args().collect();
-
-    if args.len() != 2 {
-        eprintln!("Usage: program <path>");
-        process::exit(1);
-    }
-
-    let path = &args[1];
-
-    let content = match fs::read_to_string(path) {
-        Ok(content) => content,
-        Err(err) => {
-            eprintln!("Cannot read input file: {}", err);
-            process::exit(1);
-        }
-    };
-
-    let kulupu_nimi = lex(&content);
-
-    let json_string = serde_json::to_string(&kulupu_nimi).expect("Failed to serialize JSON");
-
-    println!("{}", json_string);
 }
