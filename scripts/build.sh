@@ -28,12 +28,6 @@ compile_ui() {
     cleanup_rust ui
 }
 
-compile_render() {
-    g++ ./libs/render/main.cpp -o ./bin/render \
-        $(pkg-config --cflags --libs poppler-cpp) \
-        -ljpeg
-}
-
 compile_lex() {
     nim c -o:./bin/lex ./libs/lex/main.nim
 }
@@ -41,8 +35,6 @@ compile_lex() {
 if [[ "$INDIVIDUAL" == true ]]; then
     case "$BINARY" in
         ui)      compile_ui ;;
-        render)  compile_render ;;
-        lex)  compile_lex ;;
         *)
             echo "Usage: $0 -i|--individual <pdf|get_svg|ui|render>"
             exit 1
@@ -51,6 +43,4 @@ if [[ "$INDIVIDUAL" == true ]]; then
 else
     rm -rf ./bin/*
     compile_ui
-    compile_render
-    compile_lex
 fi

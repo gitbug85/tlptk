@@ -37,6 +37,9 @@ struct MyApp {
     render_output: Output,
     render_texture: Option<egui::TextureHandle>,
     should_update: Arc<AtomicBool>,
+    svg_bytes: Vec<u8>,
+    svg_version: u64,
+    python_result: String,
 }
 
 impl Default for MyApp {
@@ -54,6 +57,9 @@ impl Default for MyApp {
             },
             render_texture: None,
             should_update: Arc::new(AtomicBool::new(false)),
+            svg_bytes: Vec::new(),
+            svg_version: 0,
+            python_result: String::from(""),
         }
     }
 }
@@ -76,9 +82,17 @@ impl fmt::Display for Dimensions {
     }
 }
 
+impl MyApp {
+    fn update_python_result(&mut self) {
+        self.python_result = String::from("");
+    }
+}
+
 impl eframe::App for MyApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ctx, |ui| {
+            let mut should_update = false;
+
             ui.horizontal(|ui| {
                 //                 let label = if !self.writing_sitelen_pona {
                 //                     "sitelen pona"
@@ -162,63 +176,89 @@ impl eframe::App for MyApp {
                         ui.label("sitelen pi pana open:");
 
                         egui::ScrollArea::vertical().show(ui, |ui| {
-                            ui.add(
-                                egui::TextEdit::multiline(&mut self.content)
-                                    .desired_width(column_width)
-                                    .desired_rows(10)
-                                    .min_size(egui::vec2(column_width, 1000.0)),
-                            );
+                            should_update |= ui
+                                .add(
+                                    egui::TextEdit::multiline(&mut self.content)
+                                        .desired_width(column_width)
+                                        .desired_rows(10)
+                                        .min_size(egui::vec2(column_width, 1000.0)),
+                                )
+                                .changed();
                         });
+
+                        if should_update {
+                            self.update_python_result();
+
+                            if self.python_result.trim_start().starts_with("<svg") {
+                                self.svg_bytes = self.python_result.as_bytes().to_vec();
+                                self.svg_version += 1;
+                            }
+                        }
                     },
                 );
 
                 ui.separator();
 
+                //                 ui.allocate_ui_with_layout(
+                //                     egui::vec2(column_width, 1000.0),
+                //                     egui::Layout::top_down(egui::Align::Min),
+                //                     |ui| {
+                //                         if self.should_update.swap(false, Ordering::AcqRel) {
+                //                             let render_path = std::env::current_exe()
+                //                                 .expect("Failed to get current executable path")
+                //                                 .parent()
+                //                                 .expect("Failed to get executable parent directory")
+                //                                 .join("render");
+                //
+                //                             self.render_output = std::process::Command::new(&render_path)
+                //                                 .arg(&self.pdf_path)
+                //                                 .arg(&self.selected.to_string())
+                //                                 .output()
+                //                                 .expect("Could not render output.");
+                //
+                //                             match image::load_from_memory(&self.render_output.stdout) {
+                //                                 Ok(decoded) => {
+                //                                     let size =
+                //                                         [decoded.width() as usize, decoded.height() as usize];
+                //
+                //                                     let rgba = decoded.to_rgba8();
+                //
+                //                                     let image = egui::ColorImage::from_rgba_unmultiplied(
+                //                                         size,
+                //                                         rgba.as_raw(),
+                //                                     );
+                //
+                //                                     self.render_texture = Some(ui.ctx().load_texture(
+                //                                         "render",
+                //                                         image,
+                //                                         egui::TextureOptions::LINEAR,
+                //                                     ));
+                //                                 }
+                //                                 Err(err) => {
+                //                                     eprintln!("Failed to decode JPEG: {err}");
+                //                                 }
+                //                             }
+                //                             self.should_update.store(false, Ordering::Release);
+                //                         }
+                //
+                //                         if let Some(texture) = &self.render_texture {
+                //                             ui.add(egui::Image::new(texture).max_size(ui.available_size()));
+                //                         }
+                //                     },
+                //                 );
+
                 ui.allocate_ui_with_layout(
-                    egui::vec2(column_width, 1000.0),
+                    egui::vec2(column_width, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
-                        if self.should_update.swap(false, Ordering::AcqRel) {
-                            let render_path = std::env::current_exe()
-                                .expect("Failed to get current executable path")
-                                .parent()
-                                .expect("Failed to get executable parent directory")
-                                .join("render");
+                        ui.heading("pana weka:");
 
-                            self.render_output = std::process::Command::new(&render_path)
-                                .arg(&self.pdf_path)
-                                .arg(&self.selected.to_string())
-                                .output()
-                                .expect("Could not render output.");
+                        let uri = format!("bytes://python_output_{}.svg", self.svg_version);
 
-                            match image::load_from_memory(&self.render_output.stdout) {
-                                Ok(decoded) => {
-                                    let size =
-                                        [decoded.width() as usize, decoded.height() as usize];
-
-                                    let rgba = decoded.to_rgba8();
-
-                                    let image = egui::ColorImage::from_rgba_unmultiplied(
-                                        size,
-                                        rgba.as_raw(),
-                                    );
-
-                                    self.render_texture = Some(ui.ctx().load_texture(
-                                        "render",
-                                        image,
-                                        egui::TextureOptions::LINEAR,
-                                    ));
-                                }
-                                Err(err) => {
-                                    eprintln!("Failed to decode JPEG: {err}");
-                                }
-                            }
-                            self.should_update.store(false, Ordering::Release);
-                        }
-
-                        if let Some(texture) = &self.render_texture {
-                            ui.add(egui::Image::new(texture).max_size(ui.available_size()));
-                        }
+                        ui.add(
+                            egui::Image::from_bytes(uri, self.svg_bytes.clone())
+                                .fit_to_exact_size(egui::vec2(column_width, column_width)),
+                        );
                     },
                 );
             });

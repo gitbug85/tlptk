@@ -9,19 +9,22 @@ use load_glyph::load_glyph;
 mod lex;
 use lex::lex;
 
-// Width and height in inches
 pub fn gen_svg(content: &str, width: i32, height: i32) -> Option<String> {
     let lexemes: Vec<String> = lex(content);
 
     let mut writer = Writer::new_with_indent(Vec::new(), b' ', 2);
+
+    // Width and height in inches
+    let width_in_inches = width.to_string() + "in";
+    let height_in_inches = height.to_string() + "in";
 
     writer
         .create_element("svg")
         .with_attributes([
             ("xmlns", "http://www.w3.org/2000/svg"),
             ("viewBox", "0 0 200 100"),
-            ("width", "200"),
-            ("height", "100"),
+            ("width", &width_in_inches),
+            ("height", &height_in_inches),
         ])
         .write_inner_content(|writer| {
             writer
@@ -29,22 +32,17 @@ pub fn gen_svg(content: &str, width: i32, height: i32) -> Option<String> {
                 .with_attributes([
                     ("x", "0"),
                     ("y", "0"),
-                    ("width", "200"),
-                    ("height", "100"),
+                    ("width", &width_in_inches),
+                    ("height", &height_in_inches),
                     ("fill", "#f0f4f8"),
                 ])
                 .write_empty()?;
 
             writer
-                .create_element("circle")
-                .with_attributes([("cx", "50"), ("cy", "50"), ("r", "30"), ("fill", "#3b82f6")])
-                .write_empty()?;
-
-            writer
                 .create_element("text")
                 .with_attributes([
-                    ("x", "100"),
-                    ("y", "55"),
+                    ("x", "100in"),
+                    ("y", "55in"),
                     ("font-family", "sans-serif"),
                     ("font-size", "16"),
                     ("fill", "#1e293b"),
