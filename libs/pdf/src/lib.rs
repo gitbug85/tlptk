@@ -12,8 +12,6 @@ pub async fn save_pdf(svg: String, path: PathBuf, width: f32, height: f32) {
 
     let mut doc = PdfDocument::new("tlptk generated pdf");
 
-    let mut x_pos = 0.0;
-    let mut y_pos = (height * 25.4) - 100.0;
     let mut ops = vec![];
 
     let svg_object = Svg::parse(&svg, &mut Vec::new()).unwrap();
@@ -21,10 +19,10 @@ pub async fn save_pdf(svg: String, path: PathBuf, width: f32, height: f32) {
     let op = Op::UseXobject {
         id: svg_id,
         transform: XObjectTransform {
-            translate_x: Some(Pt(x_pos)),
-            translate_y: Some(Pt(y_pos)),
-            scale_x: Some(0.5),
-            scale_y: Some(0.5),
+            translate_x: Some(Pt(0.0)),
+            translate_y: Some(Pt(0.0)),
+            scale_x: Some(1.0),
+            scale_y: Some(1.0),
             ..Default::default()
         },
     };

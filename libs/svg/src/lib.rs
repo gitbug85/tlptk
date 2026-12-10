@@ -72,6 +72,9 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     let height_in_inches = height.to_string() + "in";
     let viewbox_x = width * 100.0;
     let viewbox_y = height * 100.0;
+    let glyph_size = 1.0 / 6.0;
+    let mut x = 0.0;
+    let mut y = 0.0;
 
     let mut error_message = String::from("");
     let current_path = env::current_exe().expect("Could not find executable path");
@@ -108,9 +111,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                     .join(lexeme)
                     .with_added_extension("svg");
 
-                println!("{}", lexeme_path.clone().into_string().expect(""));
-
-                let glyph = load_glyph(lexeme_path, 1.0, 1.0);
+                let glyph = load_glyph(lexeme_path, glyph_size, glyph_size);
 
                 writer
                     .create_element("g")

@@ -122,19 +122,7 @@ impl eframe::App for MyApp {
                     let size = self.selected;
                     let should_update_clone = Arc::clone(&self.should_update);
                     tokio::spawn(async move {
-                        let width;
-                        let height;
-                        if size == Dimensions::lili {
-                            width = 107.95;
-                            height = 174.498;
-                        } else if size == Dimensions::meso {
-                            width = 152.4;
-                            height = 228.6;
-                        } else {
-                            width = 215.9;
-                            height = 279.4;
-                        }
-                        save_pdf(result, path, width * 6.0, height * 6.0).await;
+                        save_pdf(result, path, size.xIn() as f32, size.yIn() as f32).await;
 
                         should_update_clone.store(true, Ordering::Release);
                     });
