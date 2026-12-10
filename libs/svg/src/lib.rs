@@ -103,7 +103,10 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                 .write_empty()?;
 
             for lexeme in lexemes {
-                let lexeme_path = sitelen_wan_dir.join(lexeme).with_added_extension("svg");
+                let lexeme_path = sitelen_wan_dir
+                    .join("plain_svgs")
+                    .join(lexeme)
+                    .with_added_extension("svg");
 
                 println!("{}", lexeme_path.clone().into_string().expect(""));
 
