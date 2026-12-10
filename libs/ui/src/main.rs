@@ -12,6 +12,7 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
+use svg::gen_svg;
 
 #[tokio::main]
 async fn main() -> eframe::Result<()> {
@@ -39,7 +40,7 @@ struct MyApp {
     should_update: Arc<AtomicBool>,
     svg_bytes: Vec<u8>,
     svg_version: u64,
-    python_result: String,
+    result: String,
 }
 
 impl Default for MyApp {
@@ -59,7 +60,7 @@ impl Default for MyApp {
             should_update: Arc::new(AtomicBool::new(false)),
             svg_bytes: Vec::new(),
             svg_version: 0,
-            python_result: String::from(""),
+            result: String::from(""),
         }
     }
 }
@@ -82,9 +83,27 @@ impl fmt::Display for Dimensions {
     }
 }
 
+impl Dimensions {
+    fn xIn(&self) -> f64 {
+        match self {
+            Dimensions::lili => 3.5,
+            Dimensions::meso => 6.0,
+            Dimensions::suli => 8.5,
+        }
+    }
+
+    fn yIn(&self) -> f64 {
+        match self {
+            Dimensions::lili => 5.5,
+            Dimensions::meso => 9.0,
+            Dimensions::suli => 11.0,
+        }
+    }
+}
+
 impl MyApp {
-    fn update_python_result(&mut self) {
-        self.python_result = String::from("");
+    fn update_result(&mut self) {
+        self.result = gen_svg(&self.content, self.selected.xIn(), self.selected.yIn());
     }
 }
 
@@ -94,33 +113,12 @@ impl eframe::App for MyApp {
             let mut should_update = false;
 
             ui.horizontal(|ui| {
-                //                 let label = if !self.writing_sitelen_pona {
-                //                     "sitelen pona"
-                //                 } else {
-                //                     "sitelen lasina"
-                //                 };
-                //
-                //                 let color = if self.writing_sitelen_pona {
-                //                     egui::Color32::default()
-                //                 } else {
-                //                     egui::Color32::BLUE
-                //                 };
-                //
-                //                 if ui
-                //                     .selectable_label(
-                //                         self.writing_sitelen_pona,
-                //                         egui::RichText::new(label).background_color(color),
-                //                     )
-                //                     .clicked()
-                //                 {
-                //                     self.writing_sitelen_pona = !self.writing_sitelen_pona;
-                //                 }
-
                 if ui.button("o awen e pali").clicked() {
                     fs::write(self.path.clone(), self.content.clone())
                         .expect("Could not write content.");
 
                     let path = self.path.clone();
+                    let result = self.result.clone();
                     let size = self.selected;
                     let should_update_clone = Arc::clone(&self.should_update);
                     tokio::spawn(async move {
@@ -136,20 +134,24 @@ impl eframe::App for MyApp {
                             width = 215.9;
                             height = 279.4;
                         }
-                        save_pdf(path, width * 6.0, height * 6.0).await;
+                        save_pdf(result, path, width * 6.0, height * 6.0).await;
 
                         should_update_clone.store(true, Ordering::Release);
                     });
                 }
 
                 ui.heading("suli pi PDF:");
-                egui::ComboBox::from_label("")
+                let dimension_response = egui::ComboBox::from_label("")
                     .selected_text(format!("{:?}", self.selected))
                     .show_ui(ui, |ui| {
                         ui.selectable_value(&mut self.selected, Dimensions::lili, "lili");
                         ui.selectable_value(&mut self.selected, Dimensions::meso, "meso");
                         ui.selectable_value(&mut self.selected, Dimensions::suli, "suli");
                     });
+
+                if dimension_response.response.changed() {
+                    should_update = true;
+                }
 
                 if ui.button("nasin lon pi ilo sona: ").clicked() {
                     if let Some(path) = rfd::FileDialog::new().pick_file() {
@@ -158,6 +160,7 @@ impl eframe::App for MyApp {
                         self.pdf_path.set_extension("pdf");
                         self.content =
                             fs::read_to_string(self.path.clone()).expect("Could not read file.");
+                        should_update = true;
                     }
                 }
 
@@ -187,10 +190,10 @@ impl eframe::App for MyApp {
                         });
 
                         if should_update {
-                            self.update_python_result();
+                            self.update_result();
 
-                            if self.python_result.trim_start().starts_with("<svg") {
-                                self.svg_bytes = self.python_result.as_bytes().to_vec();
+                            if self.result.trim_start().starts_with("<svg") {
+                                self.svg_bytes = self.result.as_bytes().to_vec();
                                 self.svg_version += 1;
                             }
                         }
@@ -198,54 +201,6 @@ impl eframe::App for MyApp {
                 );
 
                 ui.separator();
-
-                //                 ui.allocate_ui_with_layout(
-                //                     egui::vec2(column_width, 1000.0),
-                //                     egui::Layout::top_down(egui::Align::Min),
-                //                     |ui| {
-                //                         if self.should_update.swap(false, Ordering::AcqRel) {
-                //                             let render_path = std::env::current_exe()
-                //                                 .expect("Failed to get current executable path")
-                //                                 .parent()
-                //                                 .expect("Failed to get executable parent directory")
-                //                                 .join("render");
-                //
-                //                             self.render_output = std::process::Command::new(&render_path)
-                //                                 .arg(&self.pdf_path)
-                //                                 .arg(&self.selected.to_string())
-                //                                 .output()
-                //                                 .expect("Could not render output.");
-                //
-                //                             match image::load_from_memory(&self.render_output.stdout) {
-                //                                 Ok(decoded) => {
-                //                                     let size =
-                //                                         [decoded.width() as usize, decoded.height() as usize];
-                //
-                //                                     let rgba = decoded.to_rgba8();
-                //
-                //                                     let image = egui::ColorImage::from_rgba_unmultiplied(
-                //                                         size,
-                //                                         rgba.as_raw(),
-                //                                     );
-                //
-                //                                     self.render_texture = Some(ui.ctx().load_texture(
-                //                                         "render",
-                //                                         image,
-                //                                         egui::TextureOptions::LINEAR,
-                //                                     ));
-                //                                 }
-                //                                 Err(err) => {
-                //                                     eprintln!("Failed to decode JPEG: {err}");
-                //                                 }
-                //                             }
-                //                             self.should_update.store(false, Ordering::Release);
-                //                         }
-                //
-                //                         if let Some(texture) = &self.render_texture {
-                //                             ui.add(egui::Image::new(texture).max_size(ui.available_size()));
-                //                         }
-                //                     },
-                //                 );
 
                 ui.allocate_ui_with_layout(
                     egui::vec2(column_width, ui.available_height()),

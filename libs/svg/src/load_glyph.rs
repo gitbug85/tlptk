@@ -1,6 +1,7 @@
 use quick_xml::Writer;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::reader::Reader;
+use std::error::Error;
 use std::fs;
 use std::io::Cursor;
 use std::path::PathBuf;
@@ -54,11 +55,19 @@ fn resize_svg(
     Ok(String::from_utf8(result)?)
 }
 
-// Get's an svg, scales, and returns it
-pub fn load_glyph(path: PathBuf, width: i32, height: i32) -> String {
-    let full_contents = fs::read_to_string(&path).expect("Could not read from path.");
+// Gets an svg, scales it, and returns it
+pub fn load_glyph(path: PathBuf, width: f64, height: f64) -> String {
+    let mut error_message = String::from("");
+    let full_contents = fs::read_to_string(&path).unwrap_or_else(|err| {
+        error_message += &err.to_string();
+        return String::from("");
+    });
+    if full_contents == "" {
+        return error_message;
+    }
     let svg = full_contents.split_once('\n').map_or("", |(_, rest)| rest);
-    let width_str = format!("{}pt", width);
-    let height_str = format!("{}pt", height);
-    resize_svg(svg, &width_str, &height_str).expect("Could not resize svg.")
+    let width_str = format!("{}in", width);
+    let height_str = format!("{}in", height);
+
+    return resize_svg(svg, &width_str, &height_str).expect("Could not resize svg");
 }

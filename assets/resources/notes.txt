@@ -1,6 +1,6 @@
 https://jam.dev/utilities/svg-viewer
 
 Dimensions:
-lili: 107.95mm by  174.498mm
+lili: 107.95mm by 174.498mm
 meso: 152.4mm by 228.6mm
 suli 215.9mm by 279.4mm
