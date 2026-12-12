@@ -18,13 +18,13 @@ done
 
 cleanup_rust() {
     local name="$1"
-    cp "./bin/debug/${name}" "./bin/${name}"
-    rm -r ./bin/debug
+    cp "./bin/release/${name}" "./bin/${name}"
+    rm -r ./bin/release
     rm ./bin/.rustc_info.json
 }
 
 compile_ui() {
-    cargo build --manifest-path ./libs/ui/Cargo.toml --target-dir ./bin
+    cargo build --release --manifest-path ./libs/ui/Cargo.toml --target-dir ./bin
     cleanup_rust ui
 }
 

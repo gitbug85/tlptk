@@ -62,6 +62,10 @@ fn append_svg_contents<W: Write>(
     Ok(())
 }
 
+fn debug_print_path(label: &str, p: &Path) {
+    println!("{}: {}", label, p.clone().to_str().expect(""));
+}
+
 pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     let lexemes: Vec<String> = lex(content);
 
@@ -70,26 +74,38 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     // Width and height in inches
     let width_in_inches = width.to_string() + "in";
     let height_in_inches = height.to_string() + "in";
-    let viewbox_x = width * 100.0;
-    let viewbox_y = height * 100.0;
     let glyph_size = 1.0 / 6.0;
-    let mut x = 0.0;
-    let mut y = 0.0;
+    let mut x = glyph_size;
+    let mut y = glyph_size;
 
     let mut error_message = String::from("");
-    let current_path = env::current_exe().expect("Could not find executable path");
-    let sitelen_wan_dir = current_path
+    let exe_path_buf = env::current_exe().expect("");
+    let exe_path = exe_path_buf.as_path();
+    debug_print_path("Executable Path", &exe_path);
+
+    let mut project_dir = exe_path
         .parent()
         .expect("")
         .parent()
-        .expect("")
-        .join("sitelen_wan");
+        .expect("");
+
+    debug_print_path("Project Directory", &project_dir);
+
+    if cfg!(debug_assertions) {
+        project_dir = project_dir.parent().expect("").parent().expect("");
+        debug_print_path("Project Directory After Realizing It's In Debug Mode", &project_dir);
+    }
+    
+    let sitelen_wan_dir = project_dir.join("sitelen_wan");
 
     writer
         .create_element("svg")
         .with_attributes([
             ("xmlns", "http://www.w3.org/2000/svg"),
-            ("viewBox", &format!("0 0 {} {}", viewbox_x, viewbox_y)),
+            (
+                "viewBox",
+                &format!("0 0 {} {}", width * 100.0, height * 100.0),
+            ),
             ("width", &width_in_inches),
             ("height", &height_in_inches),
         ])
@@ -110,15 +126,21 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                     .join("plain_svgs")
                     .join(lexeme)
                     .with_added_extension("svg");
+                println!("{}", lexeme_path.clone().into_string().expect(""));
 
                 let glyph = load_glyph(lexeme_path, glyph_size, glyph_size);
 
+                println!("{}", glyph);
+
+                let translate: &str = &format!("translate({}, {})", x, y);
+
                 writer
                     .create_element("g")
-                    .with_attributes([("transform", "translate(10, 10) scale(1)")])
+                    .with_attributes([("transform", translate)])
                     .write_inner_content(|writer| {
-                        append_svg_contents(writer, &glyph)
-                            .map_err(|e| std::io::Error::other(e.to_string()))?;
+                        writer.write_event(Event::Text(quick_xml::events::BytesText::new("")))?;
+
+                        append_svg_contents(writer, &glyph).expect("");
 
                         Ok(())
                     })?;
