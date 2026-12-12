@@ -119,7 +119,6 @@ impl eframe::App for MyApp {
 
                     let path = self.path.clone();
                     let result = self.result.clone();
-                    println!("{}", result);
                     let size = self.selected;
                     let should_update_clone = Arc::clone(&self.should_update);
                     tokio::spawn(async move {

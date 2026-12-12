@@ -19,7 +19,7 @@ pub async fn save_pdf(svg: String, path: PathBuf, width: f32, height: f32) {
         id: svg_id,
         transform: XObjectTransform {
             translate_x: Some(Pt(0.0)),
-            translate_y: Some(Pt(0.0)),
+            translate_y: Some(Pt(1.0*height)),
             scale_x: Some(1.0),
             scale_y: Some(1.0),
             ..Default::default()
