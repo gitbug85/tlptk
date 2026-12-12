@@ -11,6 +11,7 @@ use lex::lex;
 
 use quick_xml::{Reader, Writer, events::Event};
 use std::io::Write;
+use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText};
 
 fn append_svg_contents<W: Write>(
     writer: &mut Writer<W>,
@@ -81,7 +82,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     let mut error_message = String::from("");
     let exe_path_buf = env::current_exe().expect("");
     let exe_path = exe_path_buf.as_path();
-    debug_print_path("Executable Path", &exe_path);
+    // debug_print_path("Executable Path", &exe_path);
 
     let mut project_dir = exe_path
         .parent()
@@ -89,11 +90,11 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
         .parent()
         .expect("");
 
-    debug_print_path("Project Directory", &project_dir);
+    // debug_print_path("Project Directory", &project_dir);
 
     if cfg!(debug_assertions) {
-        project_dir = project_dir.parent().expect("").parent().expect("");
-        debug_print_path("Project Directory After Realizing It's In Debug Mode", &project_dir);
+        project_dir = project_dir.parent().expect("");
+        // debug_print_path("Project Directory After Realizing It's In Debug Mode", &project_dir);
     }
     
     let sitelen_wan_dir = project_dir.join("sitelen_wan");
@@ -126,14 +127,8 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                     .join("plain_svgs")
                     .join(lexeme)
                     .with_added_extension("svg");
-                println!("{}", lexeme_path.clone().into_string().expect(""));
-
                 let glyph = load_glyph(lexeme_path, glyph_size, glyph_size);
-
-                println!("{}", glyph);
-
                 let translate: &str = &format!("translate({}, {})", x, y);
-
                 writer
                     .create_element("g")
                     .with_attributes([("transform", translate)])
@@ -149,6 +144,10 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
             Ok(())
         })
         .expect("");
+
+    let xml = String::from_utf8(writer.clone().into_inner()).expect("");
+
+    std::fs::write("output.svg", xml).expect("");
 
     if error_message != "" {
         return error_message;

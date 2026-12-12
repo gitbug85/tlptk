@@ -1,7 +1,6 @@
 use printpdf::*;
 use std::{fs, path::PathBuf};
 
-// This function will save PDFs by interpreting lexemes and saving at the designated path
 pub async fn save_pdf(svg: String, path: PathBuf, width: f32, height: f32) {
     let current_exe = std::env::current_exe().expect("Failed to find pdf executable.");
 
