@@ -123,6 +123,11 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                 .write_empty()?;
 
             for lexeme in lexemes {
+                if lexeme == "\n" {
+                    x = glyph_size-15.0;
+                    y += glyph_size*100.0;
+                }
+
                 let lexeme_path = sitelen_wan_dir
                     .join("plain_svgs")
                     .join(lexeme)
@@ -137,6 +142,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
 
                         Ok(())
                     })?;
+                x += glyph_size*50.0;
             }
 
             Ok(())
