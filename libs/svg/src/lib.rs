@@ -75,7 +75,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     // Width and height in inches
     let width_in_inches = width.to_string() + "in";
     let height_in_inches = height.to_string() + "in";
-    let glyph_size = 100.0 / 6.0;
+    let glyph_size = 1.0 / 3.0;
     let mut x = glyph_size;
     let mut y = glyph_size;
 
@@ -133,9 +133,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                     .create_element("g")
                     .with_attributes([("transform", translate)])
                     .write_inner_content(|writer| {
-                        writer.write_event(Event::Text(quick_xml::events::BytesText::new("")))?;
-
-                        append_svg_contents(writer, &glyph).expect("");
+                        writer.get_mut().write_all(glyph.as_bytes())?;
 
                         Ok(())
                     })?;
