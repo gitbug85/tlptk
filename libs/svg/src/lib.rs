@@ -75,7 +75,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     // Width and height in inches
     let width_in_inches = width.to_string() + "in";
     let height_in_inches = height.to_string() + "in";
-    let glyph_size = 1.0 / 6.0;
+    let glyph_size = 100.0 / 6.0;
     let mut x = glyph_size;
     let mut y = glyph_size;
 

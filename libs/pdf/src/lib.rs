@@ -22,6 +22,7 @@ pub async fn save_pdf(svg: String, path: PathBuf, width: f32, height: f32) {
             translate_y: Some(Pt(1.0*height)),
             scale_x: Some(1.0),
             scale_y: Some(1.0),
+            dpi: Some(72.0),
             ..Default::default()
         },
     };
