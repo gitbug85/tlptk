@@ -173,12 +173,21 @@ fn remove_empty(kulupu_nimi: Vec<String>) -> Vec<String> {
 pub fn lex(content: &str) -> Vec<String> {
     let mut kulupu_nimi = seperate(content, "*& \n\t_[]'\".");
 
+    println!("{:?}", kulupu_nimi);
+
     kulupu_nimi = postfix_asterisk(kulupu_nimi);
+    println!("{:?}", kulupu_nimi);
     kulupu_nimi = assign_poki_nimi_glyphs(kulupu_nimi);
+    println!("{:?}", kulupu_nimi);
     kulupu_nimi = sitelen_lasina(kulupu_nimi);
+    println!("{:?}", kulupu_nimi);
     kulupu_nimi = replace_quotes(kulupu_nimi);
+    println!("{:?}", kulupu_nimi);
     kulupu_nimi = join_with_ampersand(kulupu_nimi);
+    println!("{:?}", kulupu_nimi);
     kulupu_nimi = remove_empty(kulupu_nimi);
+
+    println!("{:?}", kulupu_nimi);
 
     kulupu_nimi
 }

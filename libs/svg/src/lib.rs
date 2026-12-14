@@ -128,6 +128,50 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                     y += glyph_size*100.0;
                 }
 
+                // Special behavior that overlays glyphs with & between them
+                if lexeme.contains('&') {
+                    let inner_lexemes: Vec<&str> = lexeme.split('&').collect();
+
+                    if inner_lexemes.len() != 2 {
+                        continue;
+                    }      
+
+                    let first = inner_lexemes[0];
+                    let second = inner_lexemes[1];
+
+                    let lexeme_path = sitelen_wan_dir
+                        .join("plain_svgs")
+                        .join(first)
+                        .with_added_extension("svg");
+                    let glyph = load_glyph(lexeme_path, glyph_size, glyph_size);
+                    let translate: &str = &format!("translate({}, {})", x, y);
+                    writer
+                        .create_element("g")
+                        .with_attributes([("transform", translate)])
+                        .write_inner_content(|writer| {
+                            writer.get_mut().write_all(glyph.as_bytes())?;
+
+                            Ok(())
+                        })?;
+
+                    let lexeme_path2 = sitelen_wan_dir
+                        .join("plain_svgs")
+                        .join(second)
+                        .with_added_extension("svg");
+                    let glyph2 = load_glyph(lexeme_path2, glyph_size, glyph_size);
+                    let translate2: &str = &format!("translate({}, {})", x, y);
+                    writer
+                        .create_element("g")
+                        .with_attributes([("transform", translate2)])
+                        .write_inner_content(|writer| {
+                            writer.get_mut().write_all(glyph2.as_bytes())?;
+
+                            Ok(())
+                        })?;
+                    x += glyph_size*50.0;
+                    continue;
+                }
+
                 let lexeme_path = sitelen_wan_dir
                     .join("plain_svgs")
                     .join(lexeme)

@@ -141,7 +141,7 @@ impl eframe::App for MyApp {
                     should_update = true;
                 }
 
-                if ui.button("nasin lon pi ilo sona: ").clicked() {
+                if ui.button("nasin pi sona ilo: ").clicked() {
                     if let Some(path) = rfd::FileDialog::new().pick_file() {
                         self.path = path.clone();
                         self.pdf_path = path;
