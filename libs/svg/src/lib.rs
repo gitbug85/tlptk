@@ -75,9 +75,15 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     // Width and height in inches
     let width_in_inches = width.to_string() + "in";
     let height_in_inches = height.to_string() + "in";
-    let glyph_size = 1.0 / 3.0;
-    let mut x = glyph_size;
-    let mut y = glyph_size;
+    // Layout is in viewBox units (100 per inch). Don't add "in" or other
+    // physical units: the preview and the PDF converter use different DPIs.
+    let page_width = width * 100.0;
+    let glyph_size = 32.0;
+    let advance = 100.0 / 6.0;
+    let line_height = 100.0 / 3.0;
+    let margin = 100.0 / 6.0;
+    let mut x = margin;
+    let mut y = margin;
 
     let mut error_message = String::from("");
     let exe_path_buf = env::current_exe().expect("");
@@ -105,7 +111,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
             ("xmlns", "http://www.w3.org/2000/svg"),
             (
                 "viewBox",
-                &format!("0 0 {} {}", width * 100.0, height * 100.0),
+                &format!("0 0 {} {}", page_width, height * 100.0),
             ),
             ("width", &width_in_inches),
             ("height", &height_in_inches),
@@ -124,8 +130,15 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
 
             for lexeme in lexemes {
                 if lexeme == "\n" {
-                    x = glyph_size-15.0;
-                    y += glyph_size*100.0;
+                    x = margin;
+                    y += line_height;
+                    continue;
+                }
+
+                // Wrap if this glyph would cross the right margin
+                if x + glyph_size > page_width - margin {
+                    x = margin;
+                    y += line_height;
                 }
 
                 // Special behavior that overlays glyphs with & between them
@@ -139,10 +152,9 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                     let first = inner_lexemes[0];
                     let second = inner_lexemes[1];
 
-                    let lexeme_path = sitelen_wan_dir
+                    let lexeme_path = PathBuf::from(format!("{}{}", sitelen_wan_dir
                         .join("plain_svgs")
-                        .join(first)
-                        .with_added_extension("svg");
+                        .join(first).to_str().expect("Invalid UTF-8 path"), ".svg"));
                     let glyph = load_glyph(lexeme_path, glyph_size, glyph_size);
                     let translate: &str = &format!("translate({}, {})", x, y);
                     writer
@@ -154,10 +166,9 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
                             Ok(())
                         })?;
 
-                    let lexeme_path2 = sitelen_wan_dir
+                    let lexeme_path2 = PathBuf::from(format!("{}{}", sitelen_wan_dir
                         .join("plain_svgs")
-                        .join(second)
-                        .with_added_extension("svg");
+                        .join(second).to_str().expect("Invalid UTF-8 path"), ".svg"));
                     let glyph2 = load_glyph(lexeme_path2, glyph_size, glyph_size);
                     let translate2: &str = &format!("translate({}, {})", x, y);
                     writer
@@ -168,14 +179,13 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
 
                             Ok(())
                         })?;
-                    x += glyph_size*50.0;
+                    x += advance;
                     continue;
                 }
 
-                let lexeme_path = sitelen_wan_dir
-                    .join("plain_svgs")
-                    .join(lexeme)
-                    .with_added_extension("svg");
+                let lexeme_path = PathBuf::from(format!("{}{}", sitelen_wan_dir
+                        .join("plain_svgs")
+                        .join(lexeme).to_str().expect("Invalid UTF-8 path"), ".svg"));
                 let glyph = load_glyph(lexeme_path, glyph_size, glyph_size);
                 let translate: &str = &format!("translate({}, {})", x, y);
                 writer
@@ -186,7 +196,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
 
                         Ok(())
                     })?;
-                x += glyph_size*50.0;
+                x += advance;
             }
 
             Ok(())
