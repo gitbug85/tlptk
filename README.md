@@ -5,8 +5,10 @@ nasin sitelen pi ilo ni li lon anpa.
 
 o jo kama e tlptk.flatpak pi Releases.
 
+![demo video](./assets/demo.gif)
+
 ### o kepeken
-o luka lili e nena ilo pi "nasin lon pi ilo sona"\
+o luka lili e nena ilo pi "nasin pi sona ilo"\
 o alasa e lipu tlptk (toki_pona.tlptk)\
 o luka lili e nena ilo pi "o awen e pali"\
 lipu PDF li poka e lipu tlptk

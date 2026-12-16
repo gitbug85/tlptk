@@ -58,7 +58,6 @@ fn resize_svg(
 // Gets an svg, scales it, and returns it
 pub fn load_glyph(path: PathBuf, width: f64, height: f64) -> String {
     let mut error_message = String::from("");
-    println!("{}", path.display());
     let full_contents = fs::read_to_string(&path).unwrap_or_else(|err| {
         error_message += &err.to_string();
         return String::from("");
