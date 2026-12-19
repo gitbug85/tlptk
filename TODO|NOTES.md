@@ -1,5 +1,8 @@
 TODO:
-
+ - Lexer that converts sitelen lasina to sitelen UCSUR for font drawing and compilation speed when testing
+ - Convert my svgs to a font for UCSUR (I think this will improve speed)
+ - Pair my font with a sitelen lasina font
+ - Add multi-page support
 
 Possibly add: (Put it into generally add when you want to. These are ideas)
  - Keyword rotate for when a glyph should be rotated when stacked or nested
@@ -12,3 +15,6 @@ Do NOT Add:
  - ANY of the u words (pu, ku, etc...)
 
 Dependencies yet to install in workflow:
+sudo apt install fontforge
+make the font:
+fontforge -lang=py -script make_font.py
