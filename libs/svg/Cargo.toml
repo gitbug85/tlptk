@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 quick-xml = "0.38"
+ttf-parser = "0.25"
