@@ -11,3 +11,11 @@ rfd = { version = "0.18.0", features = ["xdg-portal"] }
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 tokio = { version = "1", features = ["full"] }
 svg = { path = "../svg" }
+
+# Debug builds of the SVG parser/renderer are very slow, which made typing lag.
+# Optimize the dependencies even in dev builds.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.svg]
+opt-level = 3

@@ -202,6 +202,7 @@ fn ucsur_codepoint(nimi: &str) -> Option<u32> {
     };
 
     match nimi {
+        "." => return Some(0xF199C),                    // MIDDLE DOT
         "sewi*" => return Some(0xF198C),                // ALTERNATE SEWI
         "soto+pi+nimi+poki" => return Some(0xF1990),    // START OF CARTOUCHE
         "teje+pi+nimi+poki" => return Some(0xF1991),    // END OF CARTOUCHE
@@ -246,13 +247,16 @@ fn nimi_to_ucsur(kulupu_nimi: Vec<String>) -> Vec<String> {
     kulupu_nimi_sin
 }
 
-// Prints the lexemes after a step, for debugging
+// Prints the lexemes after a step, for debugging.
+// Only when TLPTK_DEBUG is set: printing every step on every keystroke is slow.
 fn debug_print_lexemes(step: &str, kulupu_nimi: &[String]) {
-    println!("{}: {:?}", step, kulupu_nimi);
+    if std::env::var_os("TLPTK_DEBUG").is_some() {
+        println!("{}: {:?}", step, kulupu_nimi);
+    }
 }
 
 pub fn lex(content: &str) -> Vec<String> {
-    let mut kulupu_nimi = seperate(content, "*& \n\t_[]'\".");
+    let mut kulupu_nimi = seperate(content, "*& \n\t_[]'\".:;<>+-/*^%");
     debug_print_lexemes("seperate", &kulupu_nimi);
 
     kulupu_nimi = postfix_asterisk(kulupu_nimi);

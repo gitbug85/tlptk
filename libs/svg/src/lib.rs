@@ -214,7 +214,7 @@ pub fn gen_svg(content: &str, width: f64, height: f64) -> String {
     // Layout is in viewBox units (100 per inch). Don't add "in" or other
     // physical units: the preview and the PDF converter use different DPIs.
     let page_width = width * 100.0;
-    let font_size = 100.0 / 3.0;
+    let font_size = 100.0 / 6.0;
     let line_height = font_size * 1.2;
     let margin = 100.0 / 6.0;
     let scale = font_size / face.units_per_em() as f64;

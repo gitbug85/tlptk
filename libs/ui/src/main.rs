@@ -181,6 +181,11 @@ impl eframe::App for MyApp {
                             self.update_result();
 
                             if self.result.trim_start().starts_with("<svg") {
+                                // Each version has its own uri; free the old one's cache
+                                ctx.forget_image(&format!(
+                                    "bytes://python_output_{}.svg",
+                                    self.svg_version
+                                ));
                                 self.svg_bytes = self.result.as_bytes().to_vec();
                                 self.svg_version += 1;
                             }

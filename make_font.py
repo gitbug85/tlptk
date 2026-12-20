@@ -1,4 +1,4 @@
-import fontforge, glob, os
+import fontforge, os
 
 # Codepoints follow the Under-ConScript Unicode Registry, sitelen pona block:
 # https://sona.pona.la/wiki/Under-ConScript_Unicode_Registry
@@ -16,6 +16,9 @@ EM = 1000
 font = fontforge.open(BASE_FONT)
 font.encoding = "UnicodeFull"  # needed for codepoints above U+FFFF
 font.em = EM  # rescales the existing letters to 1000 units
+# The layout in libs/svg assumes this split, and the SVG import position
+# depends on it too.
+font.ascent, font.descent = 800, 200
 # Renamed because the original family name may be a Reserved Font Name
 font.familyname = font.fullname = font.fontname = "PackedTLPTK"
 
@@ -47,18 +50,32 @@ CODEPOINTS["ali"] = CODEPOINTS["ale"]
 CODEPOINTS["misike"] = CODEPOINTS["misikeke"]
 CODEPOINTS["kije"] = CODEPOINTS["kijetesantakalu"]
 CODEPOINTS["sewi*"] = 0xF198C  # ALTERNATE SEWI
+CODEPOINTS["."] = 0xF199C  # MIDDLE DOT (the file is "..svg")
 # Cartouche pieces
 CODEPOINTS["soto+pi+nimi+poki"] = 0xF1990  # START OF CARTOUCHE
 CODEPOINTS["teje+pi+nimi+poki"] = 0xF1991  # END OF CARTOUCHE
 CODEPOINTS["meso+pi+nimi+poki"] = 0xF1992  # COMBINING CARTOUCHE EXTENSION
+
+# Every glyph was drawn inside the same square on the A4 page (the page is
+# 210mm wide, and FontForge imports the 297mm page height as 1000 units).
+# After importing, that square spans x 0..BOX_SIZE and y BOX_BOTTOM..BOX_BOTTOM+BOX_SIZE.
+# All glyphs are scaled together so the square becomes the full em (ascent +
+# descent), which keeps their sizes relative to each other: lili stays in the
+# bottom half, suli fills the box, and so on.
+BOX_SIZE = 210 * 1000 / 297
+BOX_BOTTOM = -70.1
+BOX_SCALE = EM / BOX_SIZE
 
 # Anything the registry doesn't cover goes in the ordinary private use area,
 # so it still ends up in the font but can't collide with a registered glyph.
 extra_code = 0xE000
 unmapped = []
 
-for path in sorted(glob.glob("sitelen_wan/plain_svgs/*.svg")):
-    name = os.path.basename(path)[:-4]
+# os.listdir instead of glob: glob skips names starting with ".", like "..svg"
+SVG_DIR = "sitelen_wan/plain_svgs"
+for filename in sorted(f for f in os.listdir(SVG_DIR) if f.endswith(".svg")):
+    path = os.path.join(SVG_DIR, filename)
+    name = filename[:-4]
 
     if name == "_":  # the base font already has a real space
         continue
@@ -74,13 +91,10 @@ for path in sorted(glob.glob("sitelen_wan/plain_svgs/*.svg")):
     g = font.createChar(code, glyph_name)
     g.importOutlines(path)
 
-    # SVGs are A4 pages with the symbol somewhere on them,
-    # so crop to the drawing and fit it into the em box.
-    xmin, ymin, xmax, ymax = g.boundingBox()
-    w, h = xmax - xmin, ymax - ymin
-    if w > 0 and h > 0:
-        k = 700 / max(w, h)
-        g.transform((k, 0, 0, k, -xmin * k + 50, -ymin * k + 50))
+    # Same scale and offset for every glyph, so sizes and positions inside
+    # the box are kept exactly as drawn. Box bottom-left goes to (0, -descent).
+    k = BOX_SCALE
+    g.transform((k, 0, 0, k, 0, -font.descent - BOX_BOTTOM * k))
     g.removeOverlap()
     g.width = EM
 
