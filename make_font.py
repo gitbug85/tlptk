@@ -66,6 +66,28 @@ BOX_SIZE = 210 * 1000 / 297
 BOX_BOTTOM = -70.1
 BOX_SCALE = EM / BOX_SIZE
 
+# These words are drawn with a character the base font already has, instead
+# of their SVG: the UCSUR codepoint gets a copy of that character's outline,
+# centered in a full-width slot like every other glyph.
+COPY_FROM_BASE = {"en": "+", "sama": "="}
+
+# The registry has no digits, so 0-9 get codepoints in the ordinary private use
+# area, drawn with the base font's digits. Keep DIGIT_BASE in sync with
+# UCSUR_DIGITS_START in libs/svg/src/lex.rs.
+DIGIT_BASE = 0xE100
+
+
+def copy_from_base(code, glyph_name, character):
+    """Gives `code` a copy of the base font's character, centered in a full-width slot."""
+    source = font[ord(character)]
+    g = font.createChar(code, glyph_name)
+    g.addReference(source.glyphname)
+    g.unlinkRef()  # turn the reference into a real copy of the outline
+    xmin, _, xmax, _ = g.boundingBox()
+    g.transform((1, 0, 0, 1, EM / 2 - (xmin + xmax) / 2, 0))
+    g.width = EM
+
+
 # Anything the registry doesn't cover goes in the ordinary private use area,
 # so it still ends up in the font but can't collide with a registered glyph.
 extra_code = 0xE000
@@ -88,6 +110,11 @@ for filename in sorted(f for f in os.listdir(SVG_DIR) if f.endswith(".svg")):
         unmapped.append(f"{name} -> U+{code:X}")
 
     glyph_name = "".join(c if c.isalnum() else "_" for c in name)
+
+    if name in COPY_FROM_BASE:
+        copy_from_base(code, glyph_name, COPY_FROM_BASE[name])
+        continue
+
     g = font.createChar(code, glyph_name)
     g.importOutlines(path)
 
@@ -97,6 +124,9 @@ for filename in sorted(f for f in os.listdir(SVG_DIR) if f.endswith(".svg")):
     g.transform((k, 0, 0, k, 0, -font.descent - BOX_BOTTOM * k))
     g.removeOverlap()
     g.width = EM
+
+for digit in "0123456789":
+    copy_from_base(DIGIT_BASE + int(digit), f"digit{digit}", digit)
 
 font.generate("packed-tlptk.ttf")
 print(f"{len(list(font.glyphs()))} glyphs written")

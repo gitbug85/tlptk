@@ -1,8 +1,11 @@
 TODO:
- - Lexer that converts sitelen lasina to sitelen UCSUR for font drawing and compilation speed when testing
- - Convert my svgs to a font for UCSUR (I think this will improve speed)
- - Pair my font with a sitelen lasina font
+ - X Lexer that converts sitelen lasina to sitelen UCSUR for font drawing and compilation speed when testing
+ - X Convert my svgs to a font for UCSUR (I think this will improve speed)
+ - X Pair my font with a sitelen lasina font
  - Add multi-page support
+ - Add support for different text sizes
+ - Add support for background highlighting and changing text color
+ - Glyphs to change: sama, ante
 
 Possibly add: (Put it into generally add when you want to. These are ideas)
  - Keyword rotate for when a glyph should be rotated when stacked or nested

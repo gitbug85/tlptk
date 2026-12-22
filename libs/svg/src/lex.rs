@@ -220,9 +220,12 @@ fn ucsur_codepoint(nimi: &str) -> Option<u32> {
         .map(|i| 0xF19A0 + i as u32)
 }
 
-// Replaces each recognized nimi with its UCSUR character.
-// Anything inside single quotes is left alone, since that's latin text.
-fn nimi_to_ucsur(kulupu_nimi: Vec<String>) -> Vec<String> {
+// Applies `replace` to every lexeme outside single quotes. Anything inside
+// quotes is left alone, since that's latin text.
+fn map_outside_quotes<F>(kulupu_nimi: Vec<String>, replace: F) -> Vec<String>
+where
+    F: Fn(&str) -> Option<String>,
+{
     let mut kulupu_nimi_sin: Vec<String> = Vec::new();
     let mut in_quote = false;
     let mut previous_ends_with_backslash = false;
@@ -237,14 +240,47 @@ fn nimi_to_ucsur(kulupu_nimi: Vec<String>) -> Vec<String> {
         } else if in_quote {
             kulupu_nimi_sin.push(nimi);
         } else {
-            match ucsur_codepoint(&nimi).and_then(char::from_u32) {
-                Some(c) => kulupu_nimi_sin.push(c.to_string()),
+            match replace(&nimi) {
+                Some(replacement) => kulupu_nimi_sin.push(replacement),
                 None => kulupu_nimi_sin.push(nimi),
             }
         }
     }
 
     kulupu_nimi_sin
+}
+
+// Replaces each recognized nimi with its UCSUR character.
+fn nimi_to_ucsur(kulupu_nimi: Vec<String>) -> Vec<String> {
+    map_outside_quotes(kulupu_nimi, |nimi| {
+        ucsur_codepoint(nimi)
+            .and_then(char::from_u32)
+            .map(|c| c.to_string())
+    })
+}
+
+// The registry has no digits, so 0-9 live in the private use area.
+// Keep in sync with DIGIT_BASE in make_font.py.
+const UCSUR_DIGITS_START: u32 = 0xE100;
+
+// Replaces the digits 0-9 with their font glyphs (outside single quotes).
+fn digits_to_ucsur(kulupu_nimi: Vec<String>) -> Vec<String> {
+    map_outside_quotes(kulupu_nimi, |nimi| {
+        if !nimi.chars().any(|c| c.is_ascii_digit()) {
+            return None;
+        }
+
+        Some(
+            nimi.chars()
+                .map(|c| match c.to_digit(10) {
+                    Some(digit) if c.is_ascii_digit() => {
+                        char::from_u32(UCSUR_DIGITS_START + digit).unwrap_or(c)
+                    }
+                    _ => c,
+                })
+                .collect(),
+        )
+    })
 }
 
 // Prints the lexemes after a step, for debugging.
@@ -270,6 +306,9 @@ pub fn lex(content: &str) -> Vec<String> {
 
     kulupu_nimi = nimi_to_ucsur(kulupu_nimi);
     debug_print_lexemes("nimi_to_ucsur", &kulupu_nimi);
+
+    kulupu_nimi = digits_to_ucsur(kulupu_nimi);
+    debug_print_lexemes("digits_to_ucsur", &kulupu_nimi);
 
     kulupu_nimi = sitelen_lasina(kulupu_nimi);
     debug_print_lexemes("sitelen_lasina", &kulupu_nimi);
