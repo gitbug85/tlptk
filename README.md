@@ -1,7 +1,7 @@
 # toki lukin pi telo kule
 
 ilo ni li pali e lipu PDF pi sitelen pona.\
-sina jo kama ken e sitelen linja la kepeken GitHub. (click packed-tlptk.ttf -> Download)\
+sina li jo kama ken e sitelen linja la kepeken GitHub. (click packed-tlptk.ttf -> Download)\
 nasin sitelen pi ilo ni li lon anpa.
 
 o jo kama e tlptk.flatpak pi Releases.
