@@ -285,6 +285,7 @@ fn digits_to_ucsur(kulupu_nimi: Vec<String>) -> Vec<String> {
 
 // Prints the lexemes after a step, for debugging.
 // Only when TLPTK_DEBUG is set: printing every step on every keystroke is slow.
+// Use TLPTK_DEBUG=1 cargo run
 fn debug_print_lexemes(step: &str, kulupu_nimi: &[String]) {
     if std::env::var_os("TLPTK_DEBUG").is_some() {
         println!("{}: {:?}", step, kulupu_nimi);

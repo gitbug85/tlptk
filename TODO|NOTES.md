@@ -20,7 +20,8 @@ Possibly add: (Put it into generally add when you want to. These are ideas)
 Do NOT Add:
  - ANY of the u words (pu, ku, etc...)
 
-Dependencies yet to install in workflow:
+For people editing the font:
 sudo apt install fontforge
-make the font:
 fontforge -lang=py -script make_font.py
+
+Dependencies yet to install in workflow:

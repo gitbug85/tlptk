@@ -115,14 +115,19 @@ fn to_units(lexemes: Vec<String>, face: &Face, scale: f64, font_size: f64) -> Ve
             }
             // Latin text in quotes arrives as one lexeme, so it can wrap at its spaces
             _ => {
-                for (i, part) in lexeme.split(' ').enumerate() {
-                    if i > 0 {
-                        units.push(Unit::Space(space));
+                for (line_index, line) in lexeme.split('\n').enumerate() {
+                    if line_index > 0 {
+                        units.push(Unit::Newline);
                     }
-                    if !part.is_empty() {
-                        units.push(Unit::Word(vec![Piece {
-                            layers: vec![part.to_string()],
-                        }]));
+                    for (i, part) in line.split(' ').enumerate() {
+                        if i > 0 {
+                            units.push(Unit::Space(space));
+                        }
+                        if !part.is_empty() {
+                            units.push(Unit::Word(vec![Piece {
+                                layers: vec![part.to_string()],
+                            }]));
+                        }
                     }
                 }
             }
