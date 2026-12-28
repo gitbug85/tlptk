@@ -7,6 +7,8 @@ TODO:
  - Add support for background highlighting and changing text color
  - Inside single quotes it seems to ignore newlines
  - Add alignment options
+ - Fix the cartouches glitching out or smth
+ - add smth like a add new button "pali sin"
 
 Possibly add: (Put it into generally add when you want to. These are ideas)
  - Keyword rotate for when a glyph should be rotated when stacked or nested
