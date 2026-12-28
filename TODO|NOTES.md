@@ -5,7 +5,8 @@ TODO:
  - Add multi-page support
  - Add support for different text sizes
  - Add support for background highlighting and changing text color
- - Glyphs to change: sama, ante
+ - Inside single quotes it seems to ignore newlines
+ - Add alignment options
 
 Possibly add: (Put it into generally add when you want to. These are ideas)
  - Keyword rotate for when a glyph should be rotated when stacked or nested

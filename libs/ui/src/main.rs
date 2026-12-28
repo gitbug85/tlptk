@@ -141,7 +141,7 @@ impl eframe::App for MyApp {
                     should_update = true;
                 }
 
-                if ui.button("nasin pi sona ilo: ").clicked() {
+                if ui.button("nasin pi ilo sona: ").clicked() {
                     if let Some(path) = rfd::FileDialog::new().pick_file() {
                         self.path = path.clone();
                         self.pdf_path = path;
@@ -199,7 +199,7 @@ impl eframe::App for MyApp {
                     egui::vec2(column_width, ui.available_height()),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| {
-                        ui.heading("pana weka:");
+                        ui.label("sitelen pi pana weka:");
 
                         let uri = format!("bytes://python_output_{}.svg", self.svg_version);
 
